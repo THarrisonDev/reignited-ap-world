@@ -46,6 +46,7 @@ from .Options import BalloonistGateOptions, DragonShuffleOptions, GoalOptions
 SLOT_OPTIONS = (
     "goal",
     "open_world",
+    "guidebook_fast_travel",
     "balloonist_gates",
     "dragon_shuffle",
     "egg_shuffle",
@@ -71,6 +72,7 @@ class Spyro1Game:
             hub.name: hub.requirement for hub in Spyro1Levels if hub.requirement
         }
         self.open_world = False
+        self.guidebook_fast_travel = False
         self.level_locks = False
         self.lockable_levels: List[str] = []
         self.starting_unlocked_levels: List[str] = []
@@ -94,7 +96,10 @@ class Spyro1Game:
         opts = self.generation_options
         opts["goal"] = options.spyro1_goal.value
         self.open_world = bool(options.open_world.value)
+        self.guidebook_fast_travel = self.open_world or bool(
+            options.guidebook_fast_travel.value)
         opts["open_world"] = int(self.open_world)
+        opts["guidebook_fast_travel"] = int(self.guidebook_fast_travel)
         opts["balloonist_gates"] = options.spyro1_balloonist_gates.value
         opts["dragon_shuffle"] = options.spyro1_dragon_shuffle.value
         opts["egg_shuffle"] = options.spyro1_egg_shuffle.value
@@ -214,9 +219,9 @@ class Spyro1Game:
                     connect(regions[hub.name], regions[level.name])
             previous = regions[hub.name]
 
-        # The Guide Book jump checks only CanLoadLevel, so one of a hub's level
-        # keys is enough to travel there.
-        if self.level_locks:
+        # With Guide Book fast travel (or Open World), the jump checks only
+        # CanLoadLevel, so one of a hub's level keys is enough to travel there.
+        if self.level_locks and self.guidebook_fast_travel:
             self.guide_book_hubs = add_guide_book_entrances(
                 self, menu, s1, self.level_homeworlds.__getitem__)
 
@@ -371,8 +376,9 @@ class Spyro1Game:
                 lambda state, key=level_key_name(level): state.has(key, player),
             )
 
-        # The Guide Book jump into a hub needs any one of that hub's keys.
-        if self.level_locks:
+        # With Guide Book fast travel, the jump into a hub needs any one of
+        # that hub's keys.
+        if self.level_locks and self.guidebook_fast_travel:
             add_guide_book_rules(self, s1, self.guide_book_hubs, level_key_name)
 
     def is_complete(self, state) -> bool:
@@ -404,7 +410,7 @@ class Spyro1Game:
             goal_location = self.world.location_name_to_id[s1("Gnasty's Loot Complete")]
         # level_keys maps each lockable level to its key item; level_homeworlds
         # names that level's homeworld, so the client can mark the homeworld
-        # visited when its key arrives (the Guide Book jump).
+        # visited when its key arrives (Guide Book fast travel).
         return {
             "options": {name: self.generation_options[name] for name in SLOT_OPTIONS},
             "level_keys": {

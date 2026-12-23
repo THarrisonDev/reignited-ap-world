@@ -69,8 +69,10 @@ class EggShuffleOption(Toggle):
 
 class LevelLocksOption(Toggle):
     """Every Spyro 1 level portal is locked until its "Spyro 1: <Level> Key" item is found.
-    A key also lists its homeworld in the Guide Book, so a key can take you to a
-    hub you have not reached yet."""
+    With guidebook_fast_travel on (or Open World), each key also lists its level
+    and homeworld in the Guide Book, so a key can take you to a hub you have not
+    reached yet; otherwise keys only unlock their own level portal and the
+    balloonists still gate the homeworlds."""
     display_name = "Level Locks"
     default = False
 

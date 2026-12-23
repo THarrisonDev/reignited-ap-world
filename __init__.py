@@ -146,6 +146,13 @@ class SpyroReignitedWorld(World):
         for key, game in slot_data.get("games", {}).items():
             for name, value in game.get("options", {}).items():
                 self._set_option(f"{key}_{name}", value)
+        options = slot_data.get("options", {})
+        if "guidebook_fast_travel" not in options and not any(
+            "guidebook_fast_travel" in game.get("options", {})
+            for game in slot_data.get("games", {}).values()
+        ):
+            # Pre-option seeds always had Guide Book key travel on.
+            self._set_option("guidebook_fast_travel", True)
 
     def seed_game_slot_data(self, game_key: str) -> Optional[dict]:
         """Return the seed's slot data for one sub-game, when regenerating."""
@@ -269,6 +276,9 @@ class SpyroReignitedWorld(World):
             "options": {
                 "death_link": options.death_link.value,
                 "open_world": options.open_world.value,
+                "guidebook_fast_travel": int(
+                    options.open_world.value or options.guidebook_fast_travel.value
+                ),
                 "enable_filler_extra_lives": options.enable_filler_extra_lives.value,
                 "enable_filler_color_change": options.enable_filler_color_change.value,
                 "enable_trap_damage": options.enable_trap_damage.value,

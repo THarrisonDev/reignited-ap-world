@@ -39,6 +39,7 @@ Spyro Reignited Trilogy:
   included_games: ['Spyro 1']
   required_games: ['Spyro 1']
   open_world: 'false'
+  guidebook_fast_travel: 'false'
   spyro1_goal: gnasty
   spyro1_balloonist_gates: vanilla
   spyro1_dragon_shuffle: dragonsanity
@@ -83,7 +84,12 @@ locations, options and balloonist gate numbers it shows match the seed itself.
   Guide Book: the client marks every homeworld visited, so the book lists each
   world and its own travel moves you there. Level portals keep their own
   conditions (vanilla, or Level Locks keys, which combine with this option),
-  abilities still matter, and the bonus levels keep their requirements.
+  abilities still matter, and the bonus levels keep their requirements. Open
+  World also turns on `guidebook_fast_travel`.
+- `guidebook_fast_travel: 'true'` makes each received Level Lock key list the
+  key's level and homeworld in the in-game Guide Book, so the book can
+  fast-travel there. It is off by default; without it (and without Open World)
+  keys only unlock their own level portal and the homeworld gates still apply.
 
 ## Known limitations
 

@@ -41,11 +41,22 @@ class OpenWorld(Toggle):
     client marks every homeworld visited, so the book lists each world and its
     own travel moves you there. The homeworld chain no longer needs its boss or
     balloonist; Spyro 1's balloonists ask for nothing.
+    Open World also turns on Guide Book fast travel (guidebook_fast_travel):
+    with Level Locks, each key lists its level and homeworld in the book.
     Every level keeps its own access condition: level portals stay vanilla (or
     key-locked with Level Locks), egg gates and boss-arena requirements stay,
     abilities still matter, and Gnasty's Loot / Sorceress Lair / Super Bonus
     Round keep their requirements."""
     display_name = "Open World"
+
+
+class GuidebookFastTravel(Toggle):
+    """When Level Locks is on, a received key lists the key's level and its
+    homeworld in the in-game Guide Book, so the book can fast-travel there. Off,
+    keys only unlock their own level portal and homeworlds keep their normal
+    gates. Open World turns this on."""
+    display_name = "Guide Book Fast Travel"
+    default = False
 
 
 class EnableFillerExtraLives(DefaultOnToggle):
@@ -75,6 +86,7 @@ class SRTOptions(PerGameCommonOptions):
     included_games: IncludedGames
     required_games: RequiredGames
     open_world: OpenWorld
+    guidebook_fast_travel: GuidebookFastTravel
     spyro1_goal: S1.GoalOption
     spyro1_balloonist_gates: S1.BalloonistGateOption
     spyro1_dragon_shuffle: S1.DragonShuffleOption
@@ -109,6 +121,7 @@ option_groups = [
     ], False),
     OptionGroup("Progression", [
         OpenWorld,
+        GuidebookFastTravel,
     ], False),
     *S1.option_groups,
     *S2.option_groups,

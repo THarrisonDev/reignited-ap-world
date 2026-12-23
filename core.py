@@ -118,7 +118,8 @@ def add_level_lock_rules(game, prefix: Callable[[str], str], levels: Sequence[st
 
 def add_guide_book_entrances(game, menu: Region, prefix: Callable[[str], str],
                              hub_of: Callable[[str], str]) -> Dict[str, List[str]]:
-    """Add a Menu entrance into each homeworld that has lockable levels.
+    """Add a Menu entrance into each homeworld that has lockable levels, for
+    Guide Book fast travel (guidebook_fast_travel or Open World).
 
     The Guide Book jump only checks CanLoadLevel, so holding any one of a
     homeworld's level keys delivers the player there. `hub_of` maps a level to
@@ -139,7 +140,8 @@ def add_guide_book_entrances(game, menu: Region, prefix: Callable[[str], str],
 def add_guide_book_rules(game, prefix: Callable[[str], str],
                          hubs: Dict[str, List[str]],
                          key_name: Callable[[str], str]) -> None:
-    """Open each Guide Book entrance once one of its homeworld's keys arrives."""
+    """Open each Guide Book fast-travel entrance once one of its homeworld's
+    keys arrives."""
     player = game.player
     for hub, levels in hubs.items():
         keys = [key_name(level) for level in levels]

@@ -65,6 +65,7 @@ class Spyro2Game:
         self.s2_goal = 0
         self.level_locks = False
         self.open_world = False
+        self.guidebook_fast_travel = False
         self.lockable_levels: List[str] = []
         self.level_key_pool_levels: List[str] = []
         self.guide_book_hubs: Dict[str, List[str]] = {}
@@ -82,6 +83,8 @@ class Spyro2Game:
         self.s2_goal = int(self.world.options.spyro2_goal.value)
         self.level_locks = bool(self.world.options.spyro2_level_locks.value)
         self.open_world = bool(self.world.options.open_world.value)
+        self.guidebook_fast_travel = self.open_world or bool(
+            self.world.options.guidebook_fast_travel.value)
         if self.open_world:
             # The Guide Book's own travel is the hub-transit mechanism (the mod
             # marks the homeworlds visited), so the homeworld chain no longer
@@ -102,7 +105,7 @@ class Spyro2Game:
             skipped.add(Kind.SKILLPOINT)
         create_level_regions(self, menu, check_levels, location_tables,
                              prefix=s2, skipped=skipped, locked=self._locked_item)
-        if self.level_locks:
+        if self.level_locks and self.guidebook_fast_travel:
             self.guide_book_hubs = add_guide_book_entrances(
                 self, menu, s2, self.gates.homeworld_of)
 
@@ -135,6 +138,7 @@ class Spyro2Game:
         add_gate_rules(self, s2, check_levels, location_tables, Kind.GEM)
         if self.level_locks:
             add_level_lock_rules(self, s2, self.lockable_levels, level_key_name)
+        if self.level_locks and self.guidebook_fast_travel:
             add_guide_book_rules(self, s2, self.guide_book_hubs, level_key_name)
 
     def _orb_item_counts(self, state) -> int:
@@ -157,14 +161,15 @@ class Spyro2Game:
         # locks regions whose key has not arrived yet. Precollected items
         # arrive in the backlog, so Glimmer is included. level_homeworlds names
         # each region's homeworld, so the mod can mark it visited when a key
-        # arrives (the Guide Book jump).
+        # arrives (Guide Book fast travel).
         return {"options": {"enable_gem_checks": int(self.enable_gem_checks),
                             "enable_skillpoint_checks": int(self.enable_skillpoint_checks),
                             "orb_shuffle": int(self.orb_shuffle),
                             "moneybags_abilities": int(self.moneybags_abilities),
                             "goal": int(self.s2_goal),
                             "level_locks": int(self.level_locks),
-                            "open_world": int(self.open_world)},
+                            "open_world": int(self.open_world),
+                            "guidebook_fast_travel": int(self.guidebook_fast_travel)},
                 "level_keys": {level: level_key_name(level) for level in self.lockable_levels},
                 "level_homeworlds": {level: self.gates.homeworld_of(level)
                                      for level in self.lockable_levels},

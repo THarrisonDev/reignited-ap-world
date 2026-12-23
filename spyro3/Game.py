@@ -65,6 +65,7 @@ class Spyro3Game:
         self.egg_shuffle = True
         self.level_locks = False
         self.open_world = False
+        self.guidebook_fast_travel = False
         self.s3_goal = 0
         self.lockable_levels: List[str] = []
         self.region_levels: List[str] = []
@@ -89,6 +90,8 @@ class Spyro3Game:
         self.level_locks = bool(self.world.options.spyro3_level_locks.value)
         self.s3_goal = int(self.world.options.spyro3_goal.value)
         self.open_world = bool(self.world.options.open_world.value)
+        self.guidebook_fast_travel = self.open_world or bool(
+            self.world.options.guidebook_fast_travel.value)
         if self.open_world:
             # The Guide Book's own travel is the hub-transit mechanism (the mod
             # marks the homeworlds visited), so the homeworld chain no longer
@@ -100,9 +103,9 @@ class Spyro3Game:
         if self.level_locks:
             self.lockable_levels = list(level_key_levels)
             self.level_key_pool_levels = list(level_key_levels)
-            # A held key force-enables the level's portal, and the Guide Book
-            # jump bypasses the entrance gate too, so the egg door on a
-            # lockable level stops gating it (and the eggs stop being
+            # A held key force-enables the level's portal (and Guide Book fast
+            # travel bypasses the entrance gate too when on), so the egg door
+            # on a lockable level stops gating it (and the eggs stop being
             # progression for it).
             self.gates.waive(("eggs",), only=set(self.lockable_levels))
 
@@ -117,7 +120,7 @@ class Spyro3Game:
         self.region_levels = list(create_level_regions(
             self, menu, TABLE_ORDER, location_tables,
             prefix=s3, skipped=skipped, locked=self._locked_item))
-        if self.level_locks:
+        if self.level_locks and self.guidebook_fast_travel:
             self.guide_book_hubs = add_guide_book_entrances(
                 self, menu, s3, self.gates.homeworld_of)
 
@@ -145,6 +148,7 @@ class Spyro3Game:
         # no key is precollected.
         if self.level_locks:
             add_level_lock_rules(self, s3, self.lockable_levels, level_key_name)
+        if self.level_locks and self.guidebook_fast_travel:
             add_guide_book_rules(self, s3, self.guide_book_hubs, level_key_name)
 
     def is_complete(self, state) -> bool:
@@ -170,7 +174,7 @@ class Spyro3Game:
         # level_keys maps each lockable region to its key item name; the mod
         # locks regions whose key has not arrived yet. level_homeworlds names
         # each region's homeworld, so the mod can mark it visited when a key
-        # arrives (the Guide Book jump). egg_gates carries the vanilla egg
+        # arrives (Guide Book fast travel). egg_gates carries the vanilla egg
         # requirements so the mod can re-tune the egg portals under egg_shuffle.
         return {"options": {"enable_gem_checks": int(self.enable_gem_checks),
                             "enable_skillpoint_checks": int(self.enable_skillpoint_checks),
@@ -178,7 +182,8 @@ class Spyro3Game:
                             "goal": int(self.s3_goal),
                             "level_locks": int(self.level_locks),
                             "egg_shuffle": int(self.egg_shuffle),
-                            "open_world": int(self.open_world)},
+                            "open_world": int(self.open_world),
+                            "guidebook_fast_travel": int(self.guidebook_fast_travel)},
                 "level_keys": {level: level_key_name(level) for level in self.lockable_levels},
                 "level_homeworlds": {level: self.gates.homeworld_of(level)
                                      for level in self.lockable_levels},

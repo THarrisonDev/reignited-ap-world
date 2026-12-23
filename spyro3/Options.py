@@ -39,8 +39,10 @@ class LevelLocksOption(Toggle):
     (the game's own boss-chain + egg-gate progression gates them — the
     balloonist analogy) and no key is precollected: the spawn level, Sunrise
     Spring, is a homeworld, so all 33 sub-level keys are shuffled into the item
-    pool. A key also lists its homeworld in the Guide Book, so a key can take
-    you to a homeworld you have not reached yet."""
+    pool. With guidebook_fast_travel on (or Open World), each key also lists
+    its level and homeworld in the Guide Book, so a key can take you to a
+    homeworld you have not reached yet; otherwise keys only unlock their own
+    level portal and the boss/egg-gate chain still gates the homeworlds."""
     display_name = "Level Locks"
     default = False
 

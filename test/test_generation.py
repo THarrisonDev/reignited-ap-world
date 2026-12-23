@@ -52,7 +52,8 @@ class SRTTestBase(WorldTestBase):
         self.assertEqual(set(sd["included_games"]), games)
         self.assertTrue(set(sd["required_games"]) <= games)
         self.assertEqual(set(sd["games"]), games)
-        for key in ("death_link", "enable_filler_extra_lives",
+        for key in ("death_link", "open_world", "guidebook_fast_travel",
+                    "enable_filler_extra_lives",
                     "enable_filler_color_change", "enable_trap_damage"):
             self.assertIn(key, sd["options"])
         name_to_id = self.world.location_name_to_id
@@ -63,6 +64,9 @@ class SRTTestBase(WorldTestBase):
         for key in games:
             for field in ("options", "level_keys", "level_homeworlds", "goal_location"):
                 self.assertIn(field, sd["games"][key], f"{key} slot data lacks {field}")
+            self.assertIn(
+                "guidebook_fast_travel", sd["games"][key]["options"],
+                f"{key} options lack guidebook_fast_travel")
         ids = list(name_to_id.values())
         self.assertEqual(len(ids), len(set(ids)), "duplicate location ids in the slot")
 
@@ -255,6 +259,19 @@ class TestUTRegen(SRTTestBase):
         regen_slot_data.pop("seed")
         self.assertEqual(regen_slot_data, seed_slot_data)
 
+    def test_legacy_seed_keeps_guidebook_fast_travel(self) -> None:
+        """A pre-option seed's slot data lacks the key; regenerating it must keep
+        the Guide Book key travel that seed was generated with."""
+        seed_slot_data = self.world.fill_slot_data()
+        seed_slot_data["options"].pop("guidebook_fast_travel")
+        for game in seed_slot_data["games"].values():
+            game["options"].pop("guidebook_fast_travel")
+        regen = ut_regen_world(self.game, seed_slot_data)
+        self.assertTrue(regen.options.guidebook_fast_travel.value)
+        s1 = next(game for game in regen.games if game.key == "spyro1")
+        self.assertTrue(s1.guidebook_fast_travel)
+        self.assertGreater(len(s1.guide_book_hubs), 0)
+
 
 class TestOpenWorldSlotData(SRTTestBase):
     """Open World frees hub travel; the client marks homeworlds visited."""
@@ -269,9 +286,13 @@ class TestOpenWorldSlotData(SRTTestBase):
     def test_slot_data_marks_open_world(self) -> None:
         sd = self.world.fill_slot_data()
         self.assertEqual(sd["options"]["open_world"], 1)
+        self.assertEqual(sd["options"]["guidebook_fast_travel"], 1)
         for game in ("spyro1", "spyro2", "spyro3"):
             with self.subTest(game=game):
                 self.assertEqual(sd["games"][game]["options"]["open_world"], 1)
+                self.assertEqual(
+                    sd["games"][game]["options"]["guidebook_fast_travel"], 1
+                )
                 self.assertNotIn("open_world_regions", sd["games"][game])
 
     def test_only_the_homeworld_chain_is_waived(self) -> None:
@@ -310,6 +331,27 @@ class TestOpenWorldSlotData(SRTTestBase):
         sd = self.world.fill_slot_data()["games"]["spyro3"]
         self.assertEqual(sd["egg_gates"]["Molten Crater"], 10)
         self.assertEqual(sd["egg_gates"]["Sorceress Lair"], 100)
+
+
+class TestOpenWorldImpliesGuidebookFastTravel(SRTTestBase):
+    """Open World turns Guide Book fast travel on even when its toggle is off."""
+
+    options = {
+        "included_games": ["Spyro 1", "Spyro 2", "Spyro 3"],
+        "spyro2_goal": "Ripto",
+        "spyro3_goal": "Sorceress",
+        "open_world": True,
+        "guidebook_fast_travel": False,
+    }
+
+    def test_open_world_emits_fast_travel_on(self) -> None:
+        sd = self.world.fill_slot_data()
+        self.assertEqual(sd["options"]["guidebook_fast_travel"], 1)
+        for game in ("spyro1", "spyro2", "spyro3"):
+            with self.subTest(game=game):
+                self.assertEqual(
+                    sd["games"][game]["options"]["guidebook_fast_travel"], 1
+                )
 
 
 class TestOpenWorldSpyro1(SRTTestBase):
@@ -370,15 +412,27 @@ class TestOpenWorldWithLevelLocks(SRTTestBase):
     def test_both_options_generate_and_fill(self) -> None:
         sd = self.world.fill_slot_data()
         self.assertEqual(sd["options"]["open_world"], 1)
+        self.assertEqual(sd["options"]["guidebook_fast_travel"], 1)
         self.assertEqual(sd["games"]["spyro1"]["options"]["level_locks"], 1)
+        self.assertEqual(
+            sd["games"]["spyro1"]["options"]["guidebook_fast_travel"], 1
+        )
         self.assertGreater(len(sd["games"]["spyro1"]["level_keys"]), 0)
 
 
 class TestGuideBookSpyro1(SRTTestBase):
-    """One Spyro 1 level key opens its homeworld through the Guide Book (the
-    in-game jump checks only CanLoadLevel)."""
+    """With Guide Book fast travel on, one Spyro 1 level key opens its homeworld
+    through the Guide Book (the in-game jump checks only CanLoadLevel)."""
 
-    options = {"included_games": ["Spyro 1"], "spyro1_level_locks": True}
+    options = {"included_games": ["Spyro 1"], "spyro1_level_locks": True,
+               "guidebook_fast_travel": True}
+
+    def test_slot_data_emits_fast_travel(self) -> None:
+        sd = self.world.fill_slot_data()
+        self.assertEqual(sd["options"]["guidebook_fast_travel"], 1)
+        self.assertEqual(
+            sd["games"]["spyro1"]["options"]["guidebook_fast_travel"], 1
+        )
 
     def test_no_key_leaves_gnorc_gnexus_closed(self) -> None:
         self.assertFalse(self.can_reach_region("Spyro 1: Gnorc Gnexus"))
@@ -392,9 +446,28 @@ class TestGuideBookSpyro1(SRTTestBase):
         )
 
 
+class TestGuideBookFastTravelOffSpyro1(SRTTestBase):
+    """Default off: Level Locks keys only lock level portals; homeworlds keep
+    their vanilla balloonist gates, so a key cannot open Gnorc Gnexus."""
+
+    options = {"included_games": ["Spyro 1"], "spyro1_level_locks": True}
+
+    def test_slot_data_emits_off(self) -> None:
+        sd = self.world.fill_slot_data()
+        self.assertEqual(sd["options"]["guidebook_fast_travel"], 0)
+        self.assertEqual(
+            sd["games"]["spyro1"]["options"]["guidebook_fast_travel"], 0
+        )
+
+    def test_key_does_not_open_gnorc_gnexus(self) -> None:
+        self.assertFalse(self.can_reach_region("Spyro 1: Gnorc Gnexus"))
+        self.collect(self.world.create_item("Spyro 1: Twilight Harbor Key"))
+        self.assertFalse(self.can_reach_region("Spyro 1: Gnorc Gnexus"))
+
+
 class TestGuideBookSpyro2(SRTTestBase):
     options = {"included_games": ["Spyro 2"], "spyro2_goal": "Ripto",
-               "spyro2_level_locks": True}
+               "spyro2_level_locks": True, "guidebook_fast_travel": True}
 
     def test_no_key_leaves_winter_tundra_closed(self) -> None:
         self.assertFalse(self.can_reach_region("Spyro 2: Winter Tundra"))
@@ -410,9 +483,28 @@ class TestGuideBookSpyro2(SRTTestBase):
         self.assertFalse(self.can_reach_region("Spyro 2: Cloud Temples"))
 
 
+class TestGuideBookFastTravelOffSpyro2(SRTTestBase):
+    """Default off: a Spyro 2 key cannot bypass the boss/talisman homeworld
+    chain."""
+
+    options = {"included_games": ["Spyro 2"], "spyro2_goal": "Ripto",
+               "spyro2_level_locks": True}
+
+    def test_slot_data_emits_off(self) -> None:
+        sd = self.world.fill_slot_data()
+        self.assertEqual(
+            sd["games"]["spyro2"]["options"]["guidebook_fast_travel"], 0
+        )
+
+    def test_key_does_not_open_winter_tundra(self) -> None:
+        self.assertFalse(self.can_reach_region("Spyro 2: Winter Tundra"))
+        self.collect(self.world.create_item("Spyro 2: Cloud Temples Key"))
+        self.assertFalse(self.can_reach_region("Spyro 2: Winter Tundra"))
+
+
 class TestGuideBookSpyro3(SRTTestBase):
     options = {"included_games": ["Spyro 3"], "spyro3_goal": "Sorceress",
-               "spyro3_level_locks": True}
+               "spyro3_level_locks": True, "guidebook_fast_travel": True}
 
     def test_no_key_leaves_midnight_mountain_closed(self) -> None:
         self.assertFalse(self.can_reach_region("Spyro 3: Midnight Mountain"))
@@ -435,6 +527,24 @@ class TestGuideBookSpyro3(SRTTestBase):
         # Sorceress Lair's 100-egg door is the same lever.
         self.collect(self.world.create_item("Spyro 3: Sorceress Lair Key"))
         self.assertTrue(self.can_reach_region("Spyro 3: Sorceress Lair"))
+
+
+class TestGuideBookFastTravelOffSpyro3(SRTTestBase):
+    """Default off: a Spyro 3 key cannot bypass the boss-chain homeworld gate."""
+
+    options = {"included_games": ["Spyro 3"], "spyro3_goal": "Sorceress",
+               "spyro3_level_locks": True}
+
+    def test_slot_data_emits_off(self) -> None:
+        sd = self.world.fill_slot_data()
+        self.assertEqual(
+            sd["games"]["spyro3"]["options"]["guidebook_fast_travel"], 0
+        )
+
+    def test_key_does_not_open_midnight_mountain(self) -> None:
+        self.assertFalse(self.can_reach_region("Spyro 3: Midnight Mountain"))
+        self.collect(self.world.create_item("Spyro 3: Desert Ruins Key"))
+        self.assertFalse(self.can_reach_region("Spyro 3: Midnight Mountain"))
 
 
 class TestEggClassificationWithKeys(SRTTestBase):

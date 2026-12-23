@@ -58,9 +58,12 @@ So you are never stuck at the start, **Starting Unlocked Levels** (1–4, defaul
 that many random Artisans levels (Stone Hill, Dark Hollow, Town Square, Sunny Flight) and
 gives you their keys right away. Toasty is never picked because it is a boss.
 
-Level Locks is off by default. Balloonist requirements still apply on top of it. A key
-also lists its homeworld in the Guide Book, so the book can take you to a world you have
-not reached yet: a key is never dead weight, even for a far-off level.
+Level Locks is off by default. Balloonist requirements still apply on top of it.
+With the slot-wide **Guide Book Fast Travel** option (`guidebook_fast_travel`, off by
+default; **Open World** turns it on), a received key also lists its level and homeworld
+in the Guide Book, so the book can fast-travel to a world you have not reached yet.
+Without it, keys only unlock their own level portals and the balloonist gates still
+gate the homeworlds.
 
 ## Spyro 1 goals
 
@@ -158,5 +161,8 @@ check requires one. Eggs do gate: the 14 egg portals (which need 10/20/30/…/14
 eggs) count received **Spyro 3: Dragon Egg** items when **Shuffle Dragon Eggs**
 is on.
 
-A key also lists its homeworld in the Guide Book, so the book can take you to a
-homeworld whose boss has not fallen yet.
+With the slot-wide **Guide Book Fast Travel** option (`guidebook_fast_travel`, off by
+default; **Open World** turns it on), a received key also lists its level and homeworld
+in the Guide Book, so the book can fast-travel to a homeworld whose boss has not fallen
+yet. Without it, keys only unlock their own level portals and the boss chain still gates
+the homeworlds.
