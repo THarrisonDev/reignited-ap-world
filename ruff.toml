@@ -21,7 +21,8 @@ ignore = [
 ]
 # Not selected: N (AP's loader requires the short module names Items/Options/
 # Game/Names) and UP (the platform minimum is AP 0.6.1, which still takes
-# List/Optional). Those choices are documented in AGENTS.md, not linted here.
+# List/Optional). Those choices follow the AP loader's short module names and
+# the AP 0.6.1 Python floor, not linted here.
 
 [lint.mccabe]
 # Every function at or below 10, matching luacheck's max_cyclomatic_complexity
