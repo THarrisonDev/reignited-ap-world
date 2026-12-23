@@ -13,7 +13,7 @@ pointers; the submodules hold the actual code and versions.
 | `data_version` | `reignited-ap-world` → `world/__init__.py` | Only when slot data semantics change for already-generated seeds |
 | Client version | `reignited-ap-client` → `ue4ss_mod/srt_bridge/Scripts/ap_client.lua` (`client_version`) and `launcher/feed.go` (`"version"`); `make audit` (scripts/audit_client_version.py) fails on drift | Minor when the client gains a capability the world may rely on; patch for fixes. The tag must equal this number |
 | `minimum_ap_version` | `reignited-ap-world` → `archipelago.json` | Only when a new AP server feature becomes required |
-| `required_client_version` | `reignited-ap-world` → `world/__init__.py` | When a seed starts depending on a client capability newer than the floor (now `(0, 7, 0)`) |
+| `required_client_version` | `reignited-ap-world` → `world/__init__.py` | When a seed starts depending on a client capability newer than the floor (now `(0, 8, 0)`) |
 
 ## Numbering
 
