@@ -66,11 +66,11 @@ class LevelLocksOption(Toggle):
     "Spyro 2: <Level> Key" item is found. The homeworlds themselves stay open
     (the game's own Crush/Gulp talisman doors gate them) and Dragon Shores
     (post-game, no checks) is never locked. Glimmer, the spawn level, gets its
-    key immediately; the other 24 keys are shuffled into the item pool. With
-    guidebook_fast_travel on (or Open World), each key also lists its level and
-    homeworld in the Guide Book, so a key can take you to a homeworld you have
-    not reached yet; otherwise keys only unlock their own level portal and the
-    boss/talisman chain still gates the homeworlds."""
+    key immediately; the other 24 keys are shuffled into the item pool. Keys
+    also list their level and homeworld in the Guide Book when
+    guidebook_fast_travel or Open World is on, letting you jump past the
+    boss/talisman chain; otherwise a key opens only its own portal and that
+    chain still gates each homeworld."""
     display_name = "Level Locks"
     default = False
 
