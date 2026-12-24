@@ -71,6 +71,14 @@ EGG_CATALOG: Dict[str, List[str]] = {
     for level, table in location_tables.items()
 }
 
+SPEEDWAY_LOCATIONS = frozenset(
+    d.name
+    for level, table in location_tables.items()
+    if level.endswith(" Speedway")
+    for d in table
+)
+
+
 def get_name_to_id() -> dict:
     return {row["name"]: row["id"] for rows in _data.regions.values() for row in rows}
 

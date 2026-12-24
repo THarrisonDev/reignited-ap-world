@@ -15,6 +15,7 @@ The options as grouped on the Archipelago settings page. Per-game options carry 
 |---|---|---|---|
 | Open World | false, true | false | Free travel between the homeworlds through the in-game Guide Book: the client marks every homeworld visited, so the book lists each world and its own travel moves you there. The homeworld chain no longer needs its boss or balloonist; Spyro 1's balloonists ask for nothing. Open World also turns on Guide Book fast travel (guidebook_fast_travel): with Level Locks, each key lists its level and homeworld in the book. Every level keeps its own access condition: level portals stay vanilla (or key-locked with Level Locks), egg gates and boss-arena requirements stay, abilities still matter, and Gnasty's Loot / Sorceress Lair / Super Bonus Round keep their requirements. |
 | Guide Book Fast Travel | false, true | false | When Level Locks is on, a received key lists the key's level and its homeworld in the in-game Guide Book, so the book can fast-travel there. Off, keys only unlock their own level portal and homeworlds keep their normal gates. Open World turns this on. |
+| Exclude Flight & Speedway Levels | false, true | false | Prevents every check in Spyro 1's 5 flight levels and Spyro 2/3's speedway levels from holding important items, so those levels can be skipped. Equivalent to adding those locations to Excluded Locations. |
 
 ## Spyro 1: Goal & Progression
 

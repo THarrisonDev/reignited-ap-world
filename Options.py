@@ -59,6 +59,14 @@ class GuidebookFastTravel(Toggle):
     default = False
 
 
+class ExcludeFlightAndSpeedways(Toggle):
+    """Prevents every check in Spyro 1's 5 flight levels and Spyro 2/3's
+    speedway levels from holding important items, so those levels can be
+    skipped. Equivalent to adding those locations to Excluded Locations."""
+    display_name = "Exclude Flight & Speedway Levels"
+    default = False
+
+
 class EnableFillerExtraLives(DefaultOnToggle):
     """Adds extra lives to the item pool."""
     display_name = "Enable Extra Lives Filler"
@@ -87,6 +95,7 @@ class SRTOptions(PerGameCommonOptions):
     required_games: RequiredGames
     open_world: OpenWorld
     guidebook_fast_travel: GuidebookFastTravel
+    exclude_flight_and_speedways: ExcludeFlightAndSpeedways
     spyro1_goal: S1.GoalOption
     spyro1_balloonist_gates: S1.BalloonistGateOption
     spyro1_dragon_shuffle: S1.DragonShuffleOption
@@ -122,6 +131,7 @@ option_groups = [
     OptionGroup("Progression", [
         OpenWorld,
         GuidebookFastTravel,
+        ExcludeFlightAndSpeedways,
     ], False),
     *S1.option_groups,
     *S2.option_groups,

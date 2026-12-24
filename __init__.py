@@ -158,10 +158,25 @@ class SpyroReignitedWorld(World):
         """Return the seed's slot data for one sub-game, when regenerating."""
         return (self.seed_slot_data or {}).get("games", {}).get(game_key)
 
+    def _exclude_flight_and_speedways(self) -> None:
+        """Add flight and speedway checks to exclude_locations when enabled."""
+        if not self.options.exclude_flight_and_speedways.value:
+            return
+        included = {GAME_KEYS[name] for name in self.options.included_games.value}
+        names = set()
+        if "spyro1" in included:
+            names |= S1Locations.FLIGHT_LOCATIONS
+        if "spyro2" in included:
+            names |= S2Locations.SPEEDWAY_LOCATIONS
+        if "spyro3" in included:
+            names |= S3Locations.SPEEDWAY_LOCATIONS
+        self.options.exclude_locations.value |= names
+
     def generate_early(self):
         self.seed_slot_data = getattr(self.multiworld, "re_gen_passthrough", {}).get(GAME)
         if self.seed_slot_data:
             self._apply_seed_slot_data(self.seed_slot_data)
+        self._exclude_flight_and_speedways()
         included = set(self.options.included_games.value)
         if not included:
             raise OptionError(
@@ -279,6 +294,7 @@ class SpyroReignitedWorld(World):
                 "guidebook_fast_travel": int(
                     options.open_world.value or options.guidebook_fast_travel.value
                 ),
+                "exclude_flight_and_speedways": options.exclude_flight_and_speedways.value,
                 "enable_filler_extra_lives": options.enable_filler_extra_lives.value,
                 "enable_filler_color_change": options.enable_filler_color_change.value,
                 "enable_trap_damage": options.enable_trap_damage.value,

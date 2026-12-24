@@ -18,6 +18,8 @@ def _flight_checks() -> set:
 
 FLIGHT_CHECKS = _flight_checks()
 
+FLIGHT_LOCATIONS = frozenset(s1(name) for name in FLIGHT_CHECKS)
+
 
 def vanilla_item(check: Check) -> str:
     """The locked item a level/boss completion event holds: an item of the
@@ -42,6 +44,6 @@ location_name_groups = {
     s1("Dragons"): _of_type(CheckType.DRAGON),
     s1("Eggs"): _of_type(CheckType.EGG),
     s1("Gem Checks"): _of_type(CheckType.GEM_CHECK),
-    s1("Flight Checks"): {s1(name) for name in FLIGHT_CHECKS},
+    s1("Flight Checks"): set(FLIGHT_LOCATIONS),
     s1("Skill Point Checks"): _of_type(CheckType.SKILL_POINT),
 }

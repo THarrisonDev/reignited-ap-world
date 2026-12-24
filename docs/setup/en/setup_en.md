@@ -90,6 +90,10 @@ locations, options and balloonist gate numbers it shows match the seed itself.
   key's level and homeworld in the in-game Guide Book, so the book can
   fast-travel there. It is off by default; without it (and without Open World)
   keys only unlock their own level portal and the homeworld gates still apply.
+- `exclude_flight_and_speedways: 'true'` prevents every check in Spyro 1's
+  5 flight levels and Spyro 2/3's speedway levels from holding important items,
+  so those levels can be skipped. It is the one-flag equivalent of adding those
+  locations to Archipelago's Excluded Locations.
 
 ## Known limitations
 

@@ -56,6 +56,13 @@ def get_name_to_id() -> dict:
 
 check_levels: List[str] = [level for level in TABLE_ORDER if location_tables[level]]
 
+SPEEDWAY_LOCATIONS = frozenset(
+    d.name
+    for level, table in location_tables.items()
+    if level.endswith(" Speedway")
+    for d in table
+)
+
 location_name_groups = {
     s2("Orbs"): {d.name for table in location_tables.values() for d in table if d.kind is Kind.ORB},
     s2("Talismans"): {d.name for table in location_tables.values() for d in table if d.kind is Kind.TALISMAN},

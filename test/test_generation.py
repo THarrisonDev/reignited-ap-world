@@ -12,12 +12,47 @@ import unittest
 from argparse import Namespace
 from typing import Set
 
-from BaseClasses import CollectionState, ItemClassification, MultiWorld
+from BaseClasses import (
+    CollectionState,
+    ItemClassification,
+    LocationProgressType,
+    MultiWorld,
+)
+from Fill import distribute_items_restrictive
 from test.bases import WorldTestBase
 from test.general import gen_steps
 from worlds import AutoWorld
 from worlds.AutoWorld import call_all
+from worlds.generic.Rules import exclusion_rules
 from worlds.reignited import SpyroReignitedWorld
+
+EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS = frozenset({
+    "Spyro 1: Sunny Flight Complete",
+    "Spyro 1: Night Flight Complete",
+    "Spyro 1: Crystal Flight Complete",
+    "Spyro 1: Wild Flight Complete",
+    "Spyro 1: Icy Flight Complete",
+    "Spyro 2: Ocean Speedway: Follow Hunter",
+    "Spyro 2: Ocean Speedway: Under 1:10 (Skill Point)",
+    "Spyro 2: Icy Speedway: Parasail through Rings",
+    "Spyro 2: Icy Speedway: Under 1:15 (Skill Point)",
+    "Spyro 2: Metro Speedway: Grab the Loot",
+    "Spyro 2: Metro Speedway: Under 1:15 (Skill Point)",
+    "Spyro 2: Canyon Speedway: Shoot down balloons",
+    "Spyro 2: Canyon Speedway: Under 1:10 (Skill Point)",
+    "Spyro 3: Mushroom Speedway: Sabina",
+    "Spyro 3: Mushroom Speedway: John",
+    "Spyro 3: Mushroom Speedway: Tater",
+    "Spyro 3: Country Speedway: Gavin",
+    "Spyro 3: Country Speedway: Shemp",
+    "Spyro 3: Country Speedway: Roberto",
+    "Spyro 3: Honey Speedway: Chris",
+    "Spyro 3: Honey Speedway: Henri",
+    "Spyro 3: Honey Speedway: Nori",
+    "Spyro 3: Harbor Speedway: Kobe",
+    "Spyro 3: Harbor Speedway: Sara",
+    "Spyro 3: Harbor Speedway: Jessie",
+})
 
 
 def ut_regen_world(game: str, slot_data: dict):
@@ -53,6 +88,7 @@ class SRTTestBase(WorldTestBase):
         self.assertTrue(set(sd["required_games"]) <= games)
         self.assertEqual(set(sd["games"]), games)
         for key in ("death_link", "open_world", "guidebook_fast_travel",
+                    "exclude_flight_and_speedways",
                     "enable_filler_extra_lives",
                     "enable_filler_color_change", "enable_trap_damage"):
             self.assertIn(key, sd["options"])
@@ -605,6 +641,124 @@ class TestLevelHomeworldsWithoutLocks(SRTTestBase):
             with self.subTest(game=key):
                 self.assertEqual(games[key]["level_keys"], {})
                 self.assertEqual(games[key]["level_homeworlds"], {})
+
+
+class TestExcludeFlightAndSpeedways(SRTTestBase):
+    """The one-flag shortcut excludes every flight and speedway check."""
+
+    options = {
+        "included_games": ["Spyro 1", "Spyro 2", "Spyro 3"],
+        "spyro2_goal": "Ripto",
+        "spyro3_goal": "Sorceress",
+        "exclude_flight_and_speedways": True,
+    }
+
+    def test_excluded_locations_match_expected_set(self) -> None:
+        self.assertEqual(
+            self.world.options.exclude_locations.value,
+            set(EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS),
+        )
+
+    def test_every_location_is_marked_excluded(self) -> None:
+        exclusion_rules(
+            self.multiworld, self.player,
+            self.world.options.exclude_locations.value,
+        )
+        for name in sorted(EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS):
+            with self.subTest(location=name):
+                location = self.multiworld.get_location(name, self.player)
+                self.assertEqual(
+                    location.progress_type, LocationProgressType.EXCLUDED
+                )
+
+    def test_excluded_locations_hold_no_important_items(self) -> None:
+        exclusion_rules(
+            self.multiworld, self.player,
+            self.world.options.exclude_locations.value,
+        )
+        distribute_items_restrictive(self.multiworld)
+        for name in sorted(EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS):
+            with self.subTest(location=name):
+                item = self.multiworld.get_location(name, self.player).item
+                self.assertIsNotNone(item)
+                self.assertFalse(
+                    item.classification
+                    & (ItemClassification.progression | ItemClassification.useful),
+                    f"{name} holds {item.name}",
+                )
+
+
+class TestExcludeFlightAndSpeedwaysOff(SRTTestBase):
+    """Control: the default off option leaves flight and speedway checks open."""
+
+    options = {
+        "included_games": ["Spyro 1", "Spyro 2", "Spyro 3"],
+        "spyro2_goal": "Ripto",
+        "spyro3_goal": "Sorceress",
+        "exclude_flight_and_speedways": False,
+    }
+
+    def test_locations_are_not_excluded(self) -> None:
+        self.assertEqual(
+            self.world.options.exclude_locations.value
+            & EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS,
+            set(),
+        )
+        exclusion_rules(
+            self.multiworld, self.player,
+            self.world.options.exclude_locations.value,
+        )
+        for name in sorted(EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS):
+            with self.subTest(location=name):
+                location = self.multiworld.get_location(name, self.player)
+                self.assertNotEqual(
+                    location.progress_type, LocationProgressType.EXCLUDED
+                )
+
+
+class TestExcludeFlightAndSpeedwaysKeepsExplicitExclusions(SRTTestBase):
+    """The option unions with explicit exclusions and only touches included games."""
+
+    options = {
+        "included_games": ["Spyro 1"],
+        "exclude_flight_and_speedways": True,
+        "exclude_locations": ["Spyro 1: Artisans: Free Nestor"],
+    }
+
+    def test_explicit_entries_are_kept_and_unincluded_games_untouched(self) -> None:
+        self.assertEqual(
+            self.world.options.exclude_locations.value,
+            {"Spyro 1: Artisans: Free Nestor"} | {
+                name for name in EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS
+                if name.startswith("Spyro 1: ")
+            },
+        )
+
+
+class TestExcludeFlightAndSpeedwaysUTRegen(SRTTestBase):
+    """Universal Tracker regen from slot data keeps the flag and exclusions."""
+
+    options = {
+        "included_games": ["Spyro 1", "Spyro 2", "Spyro 3"],
+        "spyro2_goal": "Ripto",
+        "spyro3_goal": "Sorceress",
+        "exclude_flight_and_speedways": True,
+    }
+
+    def test_regen_from_slot_data(self) -> None:
+        seed = self.world.fill_slot_data()
+        self.assertEqual(seed["options"]["exclude_flight_and_speedways"], 1)
+        regen_world = ut_regen_world(self.game, seed)
+        self.assertTrue(regen_world.options.exclude_flight_and_speedways.value)
+        self.assertEqual(
+            regen_world.options.exclude_locations.value,
+            set(EXCLUDED_FLIGHT_SPEEDWAY_LOCATIONS),
+        )
+        regen = regen_world.fill_slot_data()
+        self.assertEqual(regen["options"]["exclude_flight_and_speedways"], 1)
+        seed.pop("seed")
+        regen.pop("seed")
+        self.assertEqual(regen, seed)
 
 
 class TestUTContract(unittest.TestCase):
