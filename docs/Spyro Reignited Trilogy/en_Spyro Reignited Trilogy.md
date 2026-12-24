@@ -61,9 +61,11 @@ gives you their keys right away. Toasty is never picked because it is a boss.
 Level Locks is off by default. Balloonist requirements still apply on top of it.
 With the slot-wide **Guide Book Fast Travel** option (`guidebook_fast_travel`, off by
 default; **Open World** turns it on), a received key also lists its level and homeworld
-in the Guide Book, so the book can fast-travel to a world you have not reached yet.
-Without it, keys only unlock their own level portals and the balloonist gates still
-gate the homeworlds.
+in the Guide Book, so the book can jump straight to that level (no run back) or to a
+world you have not reached yet. The ending levels (**Gnasty Gnorc** and **Gnasty's
+Loot**) reveal only their homeworld, so their dragon-head doors still apply. Without it,
+keys only unlock their own level portals and the balloonist gates still gate the
+homeworlds.
 
 ## Spyro 1 goals
 
@@ -163,6 +165,8 @@ is on.
 
 With the slot-wide **Guide Book Fast Travel** option (`guidebook_fast_travel`, off by
 default; **Open World** turns it on), a received key also lists its level and homeworld
-in the Guide Book, so the book can fast-travel to a homeworld whose boss has not fallen
-yet. Without it, keys only unlock their own level portals and the boss chain still gates
-the homeworlds.
+in the Guide Book, so the book can jump straight to that level (no run back) or to a
+homeworld whose boss has not fallen yet. The ending levels (**Sorceress Lair** and
+**Super Bonus Round**) reveal only their homeworld, so their egg doors (100 and 149
+eggs) still apply. Without it, keys only unlock their own level portals and the boss
+chain still gates the homeworlds.

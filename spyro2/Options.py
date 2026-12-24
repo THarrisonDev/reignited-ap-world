@@ -68,9 +68,11 @@ class LevelLocksOption(Toggle):
     (post-game, no checks) is never locked. Glimmer, the spawn level, gets its
     key immediately; the other 24 keys are shuffled into the item pool. Keys
     also list their level and homeworld in the Guide Book when
-    guidebook_fast_travel or Open World is on, letting you jump past the
-    boss/talisman chain; otherwise a key opens only its own portal and that
-    chain still gates each homeworld."""
+    guidebook_fast_travel or Open World is on, letting you jump straight to the
+    level or past the boss/talisman chain; the ending level (Ripto's Arena)
+    reveals only its homeworld, so its orb/Headbash gate still applies.
+    Otherwise a key opens only its own portal and that chain still gates each
+    homeworld."""
     display_name = "Level Locks"
     default = False
 

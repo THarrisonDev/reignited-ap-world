@@ -86,10 +86,13 @@ locations, options and balloonist gate numbers it shows match the seed itself.
   conditions (vanilla, or Level Locks keys, which combine with this option),
   abilities still matter, and the bonus levels keep their requirements. Open
   World also turns on `guidebook_fast_travel`.
-- `guidebook_fast_travel: 'true'` makes each received Level Lock key list the
-  key's level and homeworld in the in-game Guide Book, so the book can
-  fast-travel there. It is off by default; without it (and without Open World)
-  keys only unlock their own level portal and the homeworld gates still apply.
+- `guidebook_fast_travel: 'true'` makes each received Level Lock key list its
+  level and homeworld in the in-game Guide Book, so the book can jump straight
+  to that level (no run back) or to a hub you have not reached yet. The ending
+  levels (Gnasty Gnorc / Gnasty's Loot, Ripto's Arena, Sorceress Lair / Super
+  Bonus Round) reveal only their homeworld, so their gates still apply. It is
+  off by default; without it (and without Open World) keys only unlock their
+  own level portal and the homeworld gates still apply.
 - `exclude_flight_and_speedways: 'true'` prevents every check in Spyro 1's
   5 flight levels and Spyro 2/3's speedway levels from holding important items,
   so those levels can be skipped. It is the one-flag equivalent of adding those

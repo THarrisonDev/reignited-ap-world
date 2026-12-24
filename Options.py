@@ -42,19 +42,25 @@ class OpenWorld(Toggle):
     own travel moves you there. The homeworld chain no longer needs its boss or
     balloonist; Spyro 1's balloonists ask for nothing.
     Open World also turns on Guide Book fast travel (guidebook_fast_travel):
-    with Level Locks, each key lists its level and homeworld in the book.
-    Every level keeps its own access condition: level portals stay vanilla (or
+    with Level Locks, each received key lists its level and homeworld in the
+    book so the book can jump straight to the level. The ending levels (Gnasty
+    Gnorc, Gnasty's Loot, Ripto's Arena, Sorceress Lair, Super Bonus Round)
+    reveal only their homeworld, so their entrance gates still apply.
+    Logic keeps every level's own condition: level portals stay vanilla (or
     key-locked with Level Locks), egg gates and boss-arena requirements stay,
-    abilities still matter, and Gnasty's Loot / Sorceress Lair / Super Bonus
-    Round keep their requirements."""
+    abilities still matter."""
     display_name = "Open World"
 
 
 class GuidebookFastTravel(Toggle):
     """When Level Locks is on, a received key lists the key's level and its
-    homeworld in the in-game Guide Book, so the book can fast-travel there. Off,
-    keys only unlock their own level portal and homeworlds keep their normal
-    gates. Open World turns this on."""
+    homeworld in the in-game Guide Book, so the book can fast-travel straight
+    to that level (no run back) or to a hub you have not reached yet. The
+    ending levels (Gnasty Gnorc, Gnasty's Loot, Ripto's Arena, Sorceress Lair,
+    Super Bonus Round) reveal only their homeworld, so they must be entered
+    through their portal and their gate still applies. Off, keys only unlock
+    their own level portal and homeworlds keep their normal gates. Open World
+    turns this on."""
     display_name = "Guide Book Fast Travel"
     default = False
 

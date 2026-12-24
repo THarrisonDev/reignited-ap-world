@@ -26,7 +26,8 @@ disappear.
 Under spyro3_level_locks the mod locks 33 sub-level portals behind shuffled
 level key items. Homeworlds are never locked (the game's boss chain gates
 them), and the spawn level Sunrise Spring is a homeworld, so all 33 keys
-shuffle.
+shuffle. A held key only opens its own level portal; the level's egg door
+still gates it (both are required).
 """
 from typing import Dict, List, Set
 
@@ -72,7 +73,7 @@ class Spyro3Game:
         self.gates = Gates(load("spyro3"), self.player)
         self.gates.item_counts = {"eggs": self._egg_item_counts}
         # Vanilla egg requirements: the mod re-tunes egg portals under
-        # egg_shuffle, so they must be captured before Open World waives them.
+        # egg_shuffle, so they must be captured before any gate waiver.
         self.egg_gates: Dict[str, int] = {
             level: int(gate["eggs"]) for level, gate in self.gates.gates.items()
             if "eggs" in gate}
@@ -103,11 +104,6 @@ class Spyro3Game:
         if self.level_locks:
             self.lockable_levels = list(level_key_levels)
             self.level_key_pool_levels = list(level_key_levels)
-            # A held key force-enables the level's portal (and Guide Book fast
-            # travel bypasses the entrance gate too when on), so the egg door
-            # on a lockable level stops gating it (and the eggs stop being
-            # progression for it).
-            self.gates.waive(("eggs",), only=set(self.lockable_levels))
 
     def create_regions(self, menu: Region):
         skipped = set()

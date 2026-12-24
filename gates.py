@@ -276,7 +276,7 @@ class Gates:
     def evaluate(self, state) -> _Eval:
         """The state's evaluation, reused while items and reachable regions are unchanged."""
         key = (frozenset(state.prog_items[self.player].items()),
-               len(state.reachable_regions[self.player]))
+               frozenset(state.reachable_regions[self.player]))
         cache = state.__dict__.setdefault("_srt_gates", {})
         hit = cache.get(self.prefix)
         if hit is None or hit[0] != key:

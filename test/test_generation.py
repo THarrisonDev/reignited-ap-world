@@ -545,13 +545,33 @@ class TestGuideBookSpyro3(SRTTestBase):
         # Dino Mines still needs its own key.
         self.assertFalse(self.can_reach_region("Spyro 3: Dino Mines"))
 
-    def test_key_opens_an_egg_gated_level(self) -> None:
-        """A key force-enables the portal, so its egg door stops gating it."""
+    def test_key_does_not_open_an_egg_gated_level(self) -> None:
+        """A key opens the level portal only; the egg door still gates the level."""
         self.assertFalse(self.can_reach_region("Spyro 3: Dino Mines"))
+        self.collect(self.world.create_item("Spyro 3: Desert Ruins Key"))
         self.collect(self.world.create_item("Spyro 3: Dino Mines Key"))
-        self.assertTrue(self.can_reach_region("Spyro 3: Dino Mines"))
-        # Sorceress Lair's 100-egg door is the same lever.
+        self.assertTrue(self.can_reach_region("Spyro 3: Midnight Mountain"))
+        # Dino Mines keeps its 80-egg door.
+        self.assertFalse(self.can_reach_region("Spyro 3: Dino Mines"))
+        # Sorceress Lair keeps its 100-egg door.
         self.collect(self.world.create_item("Spyro 3: Sorceress Lair Key"))
+        self.assertFalse(self.can_reach_region("Spyro 3: Sorceress Lair"))
+
+    def test_required_eggs_open_the_gated_levels(self) -> None:
+        """With both keys held, the Dragon Egg items open each egg door."""
+        self.collect([
+            self.world.create_item("Spyro 3: Desert Ruins Key"),
+            self.world.create_item("Spyro 3: Dino Mines Key"),
+            self.world.create_item("Spyro 3: Sorceress Lair Key"),
+        ])
+        self.collect([self.world.create_item("Spyro 3: Dragon Egg")
+                      for _ in range(79)])
+        self.assertFalse(self.can_reach_region("Spyro 3: Dino Mines"))
+        self.collect(self.world.create_item("Spyro 3: Dragon Egg"))
+        self.assertTrue(self.can_reach_region("Spyro 3: Dino Mines"))
+        self.assertFalse(self.can_reach_region("Spyro 3: Sorceress Lair"))
+        self.collect([self.world.create_item("Spyro 3: Dragon Egg")
+                      for _ in range(20)])
         self.assertTrue(self.can_reach_region("Spyro 3: Sorceress Lair"))
 
 
@@ -572,15 +592,15 @@ class TestGuideBookFastTravelOffSpyro3(SRTTestBase):
 
 
 class TestEggClassificationWithKeys(SRTTestBase):
-    """With keys gating the levels, eggs gate nothing and stop being progression."""
+    """Level Locks adds keys, but egg doors still gate locked levels, so eggs
+    stay progression."""
 
     options = {"included_games": ["Spyro 3"], "spyro3_goal": "Sorceress",
                "spyro3_level_locks": True}
 
-    def test_eggs_are_useful(self) -> None:
+    def test_eggs_are_progression(self) -> None:
         egg = self.world.create_item("Spyro 3: Dragon Egg")
-        self.assertFalse(egg.classification & ItemClassification.progression)
-        self.assertTrue(egg.classification & ItemClassification.useful)
+        self.assertTrue(egg.classification & ItemClassification.progression)
 
 
 class TestEggClassificationWithoutKeys(SRTTestBase):
@@ -770,3 +790,22 @@ class TestUTContract(unittest.TestCase):
             inspect.getattr_static(SpyroReignitedWorld, "interpret_slot_data"),
             staticmethod,
         )
+
+
+class TestGateEvalCache(unittest.TestCase):
+    """Gate evaluation caches on the reachable region set, not just its size."""
+
+    def test_same_region_count_with_different_regions_recomputes(self) -> None:
+        from worlds.reignited.data import load
+        from worlds.reignited.gates import Gates
+
+        gates = Gates(load("spyro3"), 1)
+
+        class State:
+            prog_items = {1: {}}
+            reachable_regions = {1: {"a"}}
+
+        state = State()
+        first = gates.evaluate(state)
+        state.reachable_regions[1] = {"b"}
+        self.assertIsNot(gates.evaluate(state), first)

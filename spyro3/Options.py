@@ -40,8 +40,10 @@ class LevelLocksOption(Toggle):
     balloonist analogy) and no key is precollected: the spawn level, Sunrise
     Spring, is a homeworld, so all 33 sub-level keys are shuffled into the item
     pool. With guidebook_fast_travel enabled (Open World also counts), a
-    received key adds both its level and homeworld to the Guide Book and can
-    bypass the boss/egg-gate chain; with it off, that chain remains the only
+    received key lists its level and homeworld in the Guide Book and can bypass
+    a level's egg door or the boss/egg-gate chain; the ending levels (Sorceress
+    Lair, Super Bonus Round) reveal only their homeworld, so their egg doors
+    (100 and 149 eggs) still apply. With it off, that chain remains the only
     way into each homeworld."""
     display_name = "Level Locks"
     default = False
